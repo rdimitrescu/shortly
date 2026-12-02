@@ -1,7 +1,8 @@
-from hash import *
+from codegen.hash import *
+from codegen.validate import *
 from repository import db_single_write
 from psycopg import Error
-SHORTLY_URL = "https://example.com/"
+SHORTLY_URL = "https://shortly.com/"
 
 def get_hash(url:str) -> str:
     try:
