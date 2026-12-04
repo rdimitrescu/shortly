@@ -19,8 +19,8 @@ def run_worker() -> None:
     try:
         url = validate_url(EXAMPLE_URL)
         key = hash_url(EXAMPLE_URL)
-        db_block_insert({EXAMPLE_URL, key})
-        db_single_read(key)
+        db_block_insert([{"long_url": EXAMPLE_URL, "url_hash": key}])
+        print(db_single_read(key))
     except ValueError as error:
         print("Enter FAILED:", error)
 
