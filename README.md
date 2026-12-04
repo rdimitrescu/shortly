@@ -4,6 +4,14 @@
 
 ![Architecture diagram](docs/diagrams/architecture.png)
 
+## Docker Run
+
+source .venv/bin/activate
+docker compose up -d db
+python src/url_worker.py
+docker compose exec db psql -U dev -d shortly_db -c "SELECT * FROM link_entries;"
+docker compose down -v
+
 ## Testing
 
 ### Layout
