@@ -1,6 +1,28 @@
-import psycopg
+from sqlalchemy import create_engine, insert, select, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
 
-def db_single_write(long_url:str, url_hash:str):
-    with psycopg.connect("dbname=shortly_db user=dev ") as conn:
-        with conn.cursor() as cur:
-            cur.execute("INSERT INTO link_entries (long_url, url_hash) VALUES (%s, %s)",(long_url, url_hash))
+# Implement sql transactions with the sqlalchemy Core package
+engine = create_engine("postgresql+psycopg://dev:password@localhost:5432/shortly_db")
+
+# Metadata object for Table init
+metadata = MetaData()
+
+# Only defines the table, initiation is done by docker
+entries = Table(
+    "link_entries", 
+    metadata,
+    Column("id", BigInteger, primary_key=True),
+    Column("long_url", Text),
+    Column("url_hash", CHAR(5)),
+    Column("created_at", TIMESTAMP(timezone=True)),
+    Column("last_updated", TIMESTAMP(timezone=True)),
+    Column("click_count", Integer),
+    )
+
+def db_block_insert(links : list[dict]) -> None:
+    with engine.begin() as conn:
+        conn.execute(insert(entries), links)
+
+def db_single_read(key : str) -> Row | None:
+    with engine.connect() as conn:
+        return conn.execute(select(entries).where(entries.columns.url_hash == key)).first()
+
