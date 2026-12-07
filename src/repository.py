@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, insert, select, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
+from sqlalchemy import create_engine, insert, select, func, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
 
 # Implement sql transactions with the sqlalchemy Core package
 engine = create_engine("postgresql+psycopg://dev:password@localhost:5432/shortly_db")
@@ -26,3 +26,7 @@ def db_single_read(key : str) -> Row | None:
     with engine.connect() as conn:
         return conn.execute(select(entries).where(entries.columns.url_hash == key)).first()
 
+def db_reserve_id_block() -> int:
+    with engine.connect() as conn:
+        id_sequence = func.pg_get_serial_sequence("link_entries", "id")
+        return conn.execute(select(func.next_val(id_sequence))).scalar_one()
