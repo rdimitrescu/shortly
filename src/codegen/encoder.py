@@ -30,7 +30,7 @@ def encode_url(id: int) -> str:
 def decode_url(encoded_url: str) -> int:
     id = base62.decode(encoded_url, charset=HASH_ALPHABET)
     for a, b in reversed(ROUNDS):
-        id = reverse_digits(encoded_url)
+        id = reverse_digits(id)
         id =  ((id - b) * pow(a, -1, HASH_SPACE)) % HASH_SPACE
 
     return id
