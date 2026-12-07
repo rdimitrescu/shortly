@@ -43,7 +43,7 @@ docker compose exec request_queue redis-cli MONITOR
 
 # rows already in Postgres
 docker compose exec db psql -U dev -d shortly_db -c "SELECT * FROM link_entries;"
-
+```
 ## Testing
 
 ### Layout
