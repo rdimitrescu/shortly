@@ -28,7 +28,7 @@ services:
       - --maxmemory-policy
       - noeviction
     ports:
-      - "6380:6380"
+      - "6380:6379"
   dead_letter_queue: 
     image: redis:7
     command:
@@ -38,4 +38,4 @@ services:
       - --maxmemory-policy
       - noeviction
     ports:
-      - "6381:6381"
+      - "6381:6379"
