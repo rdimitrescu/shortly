@@ -9,16 +9,33 @@ services:
       - "5432:5432"
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d
-
-  # dead_letter: 
-  #   image: redis:7
-  #   command:
-  #     - redis-server
-  #     - --maxmemory
-  #     - 64mb
-  #     - --maxmemory-policy
-  #     - allkeys-lru
-  #   ports:
-  #     - "6379:6379"
-  #   volumes:
-  #     - ./dead_letter_queue:/data
+  request_queue:
+    image: redis:7
+    command:
+      - redis-server
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - noeviction
+    ports:
+      - "6379:6379"
+  batch_buffer:
+    image: redis:7
+    command:
+      - redis-server
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - noeviction
+    ports:
+      - "6380:6380"
+  dead_letter_queue: 
+    image: redis:7
+    command:
+      - redis-server
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - noeviction
+    ports:
+      - "6379:6379"
