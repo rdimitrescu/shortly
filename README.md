@@ -6,11 +6,43 @@
 
 ## Docker Run
 
+Run everything from the project root.
+
+### 1. Start fresh
+```bash
 source .venv/bin/activate
-docker compose up -d db
-python src/url_worker.py
+docker compose down          # stops containers and wipes all data
+docker compose up -d         # starts Postgres + the three Redis instances
+docker compose ps            # check that all four are running
+```
+
+### 2. Fill the request queue
+```bash
+python tests/scripts/populate_queue.py
+```
+
+### 3. Run the URL worker
+```bash
+PYTHONPATH=src python src/url_worker.py
+```
+The worker keeps waiting for new jobs and never exits on its own. Stop it with `Ctrl+C`.
+
+### 4. Watch what it's doing (in a second terminal)
+```bash
+# jobs still waiting
+docker compose exec request_queue redis-cli LLEN add_requests
+
+# replies sent back to the API
+docker compose exec request_queue redis-cli LRANGE reply_response 0 -1
+
+# links waiting to be inserted into Postgres
+docker compose exec batch_buffer redis-cli LRANGE batch_buffer 0 -1
+
+# live feed of every command that reaches the queue (Ctrl+C to stop)
+docker compose exec request_queue redis-cli MONITOR
+
+# rows already in Postgres
 docker compose exec db psql -U dev -d shortly_db -c "SELECT * FROM link_entries;"
-docker compose down -v
 
 ## Testing
 

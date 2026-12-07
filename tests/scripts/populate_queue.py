@@ -25,4 +25,4 @@ def populate_queue(req_amount:int) -> None:
                 break
 
 if __name__ == "__main__":
-    populate_queue(10)
+    populate_queue(5000)

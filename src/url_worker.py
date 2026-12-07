@@ -1,7 +1,8 @@
 from codegen.encoder import *
 from codegen.validate import *
 from repository import *
-import time
+import redis
+import json
 
 # The main URL worker loop
 # First, before the loop, it gets assigned a unique batch of IDs
@@ -11,15 +12,49 @@ import time
 #   2.1. On fail it puts an fail response to the request queue -> CONTINUE
 # 3. It checks if the url has already been encoded in the cache/postgres
 #   3.1. On success it sends the already found key to request queue -> CONTINUE
-# 4. It runs encoding:
-# 5. It appends to the Batch Buffer, and flushes the buffer if full/time passed
+# 4. It runs encoding
+# 5. It appendand also add this Insert workers to the Batch Buffer
 #   5.1 On success it returns a success message -> CONTINUE
 #   5.2 On error it writes all the links to deadletter -> CONTINUE
 # 6. When it runs out of ID's, it interogates the database for a new batch
 def url_worker_loop() -> None:
+    request_queue = redis.Redis(host="localhost", port="6379", decode_responses=True)
+    batch_buffer = redis.Redis(host="localhost", port="6380", decode_responses=True)
+
+    try:
+        request_queue.ping()
+        batch_buffer.ping()
+    except ConnectionError as error:
+        return
+
+    id_block_start = db_reserve_id_block()
+    id = id_block_start
     while True:
         try:
-            pass
+            if id >= id_block_start + 1000:
+                id_block_start = db_reserve_id_block()
+                id = id_block_start
+
+            # Read and json parse a request
+            _, raw_request = request_queue.brpop("add_requests")
+            job = json.loads(raw_request)
+            request_id, url = job["request_id"], job["url"]
+
+            try:
+                url = validate_url(url)
+            except ValueError as error:
+                reply = {"request_id": request_id, "result": "fail", "response": str(error),  "url": ""}
+                request_queue.lpush("reply_response", json.dumps(reply))
+                continue
+
+            # Check redis and postgres for the code (TODO)
+
+            encoded_url = encode_url(id)
+            batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "url": url, "encoded_url": encoded_url}))
+            reply = {"request_id": request_id, "result": "success", "response": "OK", "url": encoded_url}
+            request_queue.lpush("reply_response", json.dumps(reply))
+
+            id += 1
         except:
             break
 

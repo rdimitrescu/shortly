@@ -29,4 +29,4 @@ def db_single_read(key : str) -> Row | None:
 def db_reserve_id_block() -> int:
     with engine.connect() as conn:
         id_sequence = func.pg_get_serial_sequence("link_entries", "id")
-        return conn.execute(select(func.next_val(id_sequence))).scalar_one()
+        return conn.execute(select(func.nextval(id_sequence))).scalar_one()
