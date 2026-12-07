@@ -1,28 +1,27 @@
-from codegen.hash import *
+from codegen.encoder import *
 from codegen.validate import *
 from repository import *
-SHORTLY_URL = "https://shortly.com/"
-EXAMPLE_URL = "https://example.com/"
+import time
 
-def get_hash(url:str) -> str:
-    try:
-        url = validate_url(url)
-        hash_result = hash_url(url)
-    except ValueError as error:
-        print("HASH FAILED:", error)
-    else:
-        print("HASH_SUCCESFUL:", hash_url(url))
-
-    return SHORTLY_URL + hash_result
-
-def run_worker() -> None:
-    try:
-        url = validate_url(EXAMPLE_URL)
-        key = hash_url(EXAMPLE_URL)
-        db_block_insert([{"long_url": EXAMPLE_URL, "url_hash": key}])
-        print(db_single_read(key))
-    except ValueError as error:
-        print("Enter FAILED:", error)
+# The main URL worker loop
+# First, before the loop, it gets assigned a unique batch of IDs
+# Then it starts the loop:
+# 1. It listens to the request queue for urls that need to be encoded
+# 2. Runs validation:
+#   2.1. On fail it puts an fail response to the request queue -> CONTINUE
+# 3. It checks if the url has already been encoded in the cache/postgres
+#   3.1. On success it sends the already found key to request queue -> CONTINUE
+# 4. It runs encoding:
+# 5. It appends to the Batch Buffer, and flushes the buffer if full/time passed
+#   5.1 On success it returns a success message -> CONTINUE
+#   5.2 On error it writes all the links to deadletter -> CONTINUE
+# 6. When it runs out of ID's, it interogates the database for a new batch
+def url_worker_loop() -> None:
+    while True:
+        try:
+            pass
+        except:
+            break
 
 if __name__ == "__main__":
-    run_worker()
+    url_worker_loop()
