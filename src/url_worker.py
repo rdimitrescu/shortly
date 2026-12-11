@@ -21,11 +21,13 @@ def url_worker_loop() -> None:
     request_queue = redis.Redis(host="localhost", port="6379", decode_responses=True)
     batch_buffer = redis.Redis(host="localhost", port="6380", decode_responses=True)
 
-    try:
-        request_queue.ping()
-        batch_buffer.ping()
-    except ConnectionError as error:
-        return
+    connection_attempts = 0
+    while True:
+        if request_queue.ping() == "PONG" and batch_buffer.ping() == "PONG":
+            break
+        connection_attempts += 1
+        if connection_attempts > 10:
+            return
 
     id_block_start = db_reserve_id_block()
     id = id_block_start
