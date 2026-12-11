@@ -3,6 +3,13 @@ from codegen.validate import *
 from repository import *
 import redis
 import json
+import os
+import time
+
+REQUEST_QUEUE_HOST = os.getenv("REQUEST_QUEUE_HOST", "localhost")
+REQUEST_QUEUE_PORT = int(os.getenv("REQUEST_QUEUE_PORT", "6379"))
+BATCH_BUFFER_HOST = os.getenv("BATCH_BUFFER_HOST", "localhost")
+BATCH_BUFFER_PORT = int(os.getenv("BATCH_BUFFER_PORT", "6380"))
 
 # The main URL worker loop
 # First, before the loop, it gets assigned a unique batch of IDs
@@ -18,8 +25,8 @@ import json
 #   5.2 On error it writes all the links to deadletter -> CONTINUE
 # 6. When it runs out of ID's, it interogates the database for a new batch
 def url_worker_loop() -> None:
-    request_queue = redis.Redis(host="localhost", port="6379", decode_responses=True)
-    batch_buffer = redis.Redis(host="localhost", port="6380", decode_responses=True)
+    request_queue = redis.Redis(REQUEST_QUEUE_HOST, REQUEST_QUEUE_PORT, decode_responses=True)
+    batch_buffer = redis.Redis(BATCH_BUFFER_HOST , BATCH_BUFFER_PORT, decode_responses=True)
 
     connection_attempts = 0
     while True:

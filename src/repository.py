@@ -1,7 +1,13 @@
 from sqlalchemy import create_engine, insert, select, func, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
+import os
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://dev:password@localhost:5432/shortly_db",
+)
 
 # Implement sql transactions with the sqlalchemy Core package
-engine = create_engine("postgresql+psycopg://dev:password@localhost:5432/shortly_db")
+engine = create_engine(DATABASE_URL)
 
 # Metadata object for Table init
 metadata = MetaData()
