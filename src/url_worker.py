@@ -43,7 +43,7 @@ def url_worker_loop() -> None:
             try:
                 url = validate_url(url)
             except ValueError as error:
-                reply = {"request_id": request_id, "result": "fail", "response": str(error),  "url": ""}
+                reply = {"request_id": request_id, "result": "fail", "response": str(error)}
                 request_queue.lpush("reply_response", json.dumps(reply))
                 continue
 
@@ -51,7 +51,8 @@ def url_worker_loop() -> None:
 
             encoded_url = encode_url(id)
             batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "url": url, "encoded_url": encoded_url}))
-            reply = {"request_id": request_id, "result": "success", "response": "OK", "url": encoded_url}
+
+            reply = {"request_id": request_id, "result": "success", "response": encoded_url}
             request_queue.lpush("reply_response", json.dumps(reply))
 
             id += 1
