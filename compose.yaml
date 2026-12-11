@@ -9,6 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d
+
   request_queue:
     image: redis:7
     command:
@@ -19,6 +20,7 @@ services:
       - noeviction
     ports:
       - "6379:6379"
+
   batch_buffer:
     image: redis:7
     command:
@@ -29,6 +31,7 @@ services:
       - noeviction
     ports:
       - "6380:6379"
+
   dead_letter_queue: 
     image: redis:7
     command:
@@ -39,3 +42,21 @@ services:
       - noeviction
     ports:
       - "6381:6379"
+
+  url_worker:
+    build:
+      context: .
+      dockerfile: url_worker.dockerfile
+    deploy:
+      replicas: 3
+    environment:
+      REQUEST_QUEUE_HOST: request_queue
+      REQUEST_QUEUE_PORT: 6379
+      BATCH_BUFFER_HOST: batch_buffer
+      BATCH_BUFFER_PORT: 6379
+      DATABASE_URL: postgresql+psycopg://dev:password@db:5432/shortly_db
+    depends_on:
+      - db
+      - request_queue
+      - batch_buffer
+    restart: unless-stopped
