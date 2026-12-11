@@ -50,7 +50,11 @@ def url_worker_loop() -> None:
                 id = id_block_start
 
             # Read and json parse a request
-            _, raw_request = request_queue.brpop("add_requests")
+            request_result = request_queue.brpop("add_requests", timeout=1)
+            if request_result is None:
+                # loop over the request queue to see if there any new ones coming in
+                continue
+            _, raw_request = request_result
             job = json.loads(raw_request)
             request_id, url = job["request_id"], job["url"]
 
