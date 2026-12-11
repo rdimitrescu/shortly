@@ -23,11 +23,16 @@ def url_worker_loop() -> None:
 
     connection_attempts = 0
     while True:
-        if request_queue.ping() == "PONG" and batch_buffer.ping() == "PONG":
+        try:
+            request_queue.ping()
+            batch_buffer.ping()
             break
-        connection_attempts += 1
-        if connection_attempts > 10:
-            return
+        except redis.ConnectionError:
+            connection_attempts += 1
+            if connection_attempts > 10:
+                print("Could not connect to Redis")
+                return
+            time.sleep(1)
 
     id_block_start = db_reserve_id_block()
     id = id_block_start
