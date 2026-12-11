@@ -67,10 +67,12 @@ def url_worker_loop() -> None:
 
             # Check redis and postgres for the code (TODO)
 
+            encoded_url = encode_url(id)
+
+            # Write back response
             reply = {"request_id": request_id, "result": "success", "response": encoded_url}
             request_queue.lpush("reply_response", json.dumps(reply))
 
-            encoded_url = encode_url(id)
             batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "url": url, "encoded_url": encoded_url}))
 
             id += 1
