@@ -69,7 +69,7 @@ def url_worker_loop() -> None:
             # Write back response
             reply_to_queue(request_queue, request_id, "success", encoded_url)
 
-            batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "url": url, "encoded_url": encoded_url}))
+            batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "long_url": url, "url_hash": encoded_url}))
 
             id += 1
         except:
