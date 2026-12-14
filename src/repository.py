@@ -28,9 +28,9 @@ def db_block_insert(links : list[dict]) -> None:
     with engine.begin() as conn:
         conn.execute(insert(entries), links)
 
-def db_single_read(key : str) -> Row | None:
+def db_single_url_read(key : str) -> Row | None:
     with engine.connect() as conn:
-        return conn.execute(select(entries).where(entries.columns.url_hash == key)).first()
+        return conn.execute(select(entries).where(entries.columns.long_url == key)).first()
 
 def db_reserve_id_block() -> int:
     with engine.connect() as conn:

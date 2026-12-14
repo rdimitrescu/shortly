@@ -11,6 +11,10 @@ REQUEST_QUEUE_PORT = int(os.getenv("REQUEST_QUEUE_PORT", "6379"))
 BATCH_BUFFER_HOST = os.getenv("BATCH_BUFFER_HOST", "localhost")
 BATCH_BUFFER_PORT = int(os.getenv("BATCH_BUFFER_PORT", "6380"))
 
+def reply_to_queue(request_queue, request_id, result, response):
+    reply = {"request_id": request_id, "result": result, "response": response}
+    request_queue.lpush("reply_response", json.dumps(reply))
+
 # The main URL worker loop
 # First, before the loop, it gets assigned a unique batch of IDs
 # Then it starts the loop:
@@ -61,17 +65,19 @@ def url_worker_loop() -> None:
             try:
                 url = validate_url(url)
             except ValueError as error:
-                reply = {"request_id": request_id, "result": "fail", "response": str(error)}
-                request_queue.lpush("reply_response", json.dumps(reply))
+                reply_to_queue(request_queue, request_id, "fail", str(error))
                 continue
 
-            # Check redis and postgres for the code (TODO)
+            # Check if the url already has a code in place
+            read_result = db_single_url_read(url)
+            if read_result is not None:
+                reply_to_queue(request_queue, request_id, "success", read_result.url_hash)
+                continue
 
             encoded_url = encode_url(id)
 
             # Write back response
-            reply = {"request_id": request_id, "result": "success", "response": encoded_url}
-            request_queue.lpush("reply_response", json.dumps(reply))
+            reply_to_queue(request_queue, request_id, "success", encoded_url)
 
             batch_buffer.lpush("batch_buffer", json.dumps({"id": id, "url": url, "encoded_url": encoded_url}))
 
