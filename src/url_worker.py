@@ -1,10 +1,10 @@
 from codegen.encoder import *
 from codegen.validate import *
 from repository import *
+from check_connection import check_redis_connection
 import redis
 import json
 import os
-import time
 
 REQUEST_QUEUE_HOST = os.getenv("REQUEST_QUEUE_HOST", "localhost")
 REQUEST_QUEUE_PORT = int(os.getenv("REQUEST_QUEUE_PORT", "6379"))
@@ -32,18 +32,8 @@ def url_worker_loop() -> None:
     request_queue = redis.Redis(REQUEST_QUEUE_HOST, REQUEST_QUEUE_PORT, decode_responses=True)
     batch_buffer = redis.Redis(BATCH_BUFFER_HOST , BATCH_BUFFER_PORT, decode_responses=True)
 
-    connection_attempts = 0
-    while True:
-        try:
-            request_queue.ping()
-            batch_buffer.ping()
-            break
-        except redis.ConnectionError:
-            connection_attempts += 1
-            if connection_attempts > 10:
-                print("Could not connect to Redis")
-                return
-            time.sleep(1)
+    if check_redis_connection(request_queue, batch_buffer) == False:
+        return
 
     id_block_start = db_reserve_id_block()
     id = id_block_start
