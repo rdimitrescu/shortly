@@ -1,4 +1,5 @@
-from sqlalchemy import create_engine, insert, select, func, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
+from sqlalchemy import create_engine, select, func, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
+from sqlalchemy.dialects.postgresql import insert
 import os
 
 DATABASE_URL = os.getenv(
@@ -26,7 +27,7 @@ entries = Table(
 
 def db_block_insert(links : list[dict]) -> None:
     with engine.begin() as conn:
-        conn.execute(insert(entries), links)
+        conn.execute(insert(entries).on_conflict_do_nothing(index_elements=["long_url"]), links)
 
 def db_single_url_read(key : str) -> Row | None:
     with engine.connect() as conn:
