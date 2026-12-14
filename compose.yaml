@@ -46,7 +46,7 @@ services:
   url_worker:
     build:
       context: .
-      dockerfile: url_worker.dockerfile
+      dockerfile: docker/url_worker.dockerfile
     deploy:
       replicas: 3
     environment:
@@ -59,4 +59,22 @@ services:
       - db
       - request_queue
       - batch_buffer
+    restart: unless-stopped
+
+  flush_worker:
+    build:
+      context: .
+      dockerfile: docker/flush_worker.dockerfile
+    deploy:
+      replicas: 1
+    environment:
+      BATCH_BUFFER_HOST: batch_buffer
+      BATCH_BUFFER_PORT: 6379
+      DEAD_LETTER_HOST: dead_letter_queue
+      DEAD_LETTER_PORT: 6379
+      DATABASE_URL: postgresql+psycopg://dev:password@db:5432/shortly_db
+    depends_on:
+      - db
+      - batch_buffer
+      - dead_letter_queue
     restart: unless-stopped

@@ -6,9 +6,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ src/
-COPY data/ data/
 
 ENV PYTHONPATH=src
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "src/url_worker.py"]
+CMD ["python", "src/flush_worker.py"]
