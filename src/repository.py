@@ -27,7 +27,7 @@ entries = Table(
 
 def db_block_insert(links : list[dict]) -> None:
     with engine.begin() as conn:
-        conn.execute(insert(entries).on_conflict_do_nothing(index_elements=["long_url"]), links)
+        conn.execute(insert(entries).on_conflict_do_nothing(index_elements=["id"]), links)
 
 def db_single_url_read(key : str) -> Row | None:
     with engine.connect() as conn:
