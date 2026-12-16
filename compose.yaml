@@ -60,6 +60,7 @@ services:
       dockerfile: docker/url_worker.dockerfile
     deploy:
       replicas: 3
+    init: true
     environment:
       REQUEST_QUEUE_HOST: request_queue
       REQUEST_QUEUE_PORT: 6379
@@ -78,6 +79,7 @@ services:
       dockerfile: docker/flush_worker.dockerfile
     deploy:
       replicas: 1
+    init: true
     environment:
       BATCH_BUFFER_HOST: batch_buffer
       BATCH_BUFFER_PORT: 6379
