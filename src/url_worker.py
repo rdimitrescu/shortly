@@ -4,12 +4,7 @@ from repository import *
 from check_connection import check_redis_connection
 import redis
 import json
-import os
-
-REQUEST_QUEUE_HOST = os.getenv("REQUEST_QUEUE_HOST", "localhost")
-REQUEST_QUEUE_PORT = int(os.getenv("REQUEST_QUEUE_PORT", "6379"))
-BATCH_BUFFER_HOST = os.getenv("BATCH_BUFFER_HOST", "localhost")
-BATCH_BUFFER_PORT = int(os.getenv("BATCH_BUFFER_PORT", "6380"))
+from config import REQUEST_QUEUE_HOST, REQUEST_QUEUE_PORT, BATCH_BUFFER_HOST, BATCH_BUFFER_PORT
 
 def reply_to_queue(request_queue, request_id, result, response):
     reply = {"request_id": request_id, "result": result, "response": response}

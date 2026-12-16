@@ -2,14 +2,8 @@ from repository import db_block_insert
 from check_connection import check_redis_connection
 import redis
 import time
-import os
 import json
-
-BATCH_BUFFER_HOST = os.getenv("BATCH_BUFFER_HOST", "localhost")
-BATCH_BUFFER_PORT = int(os.getenv("BATCH_BUFFER_PORT", "6380"))
-
-DEAD_LETTER_HOST = os.getenv("DEAD_LETTER_HOST", "localhost")
-DEAD_LETTER_PORT = int(os.getenv("DEAD_LETTER_PORT", "6381"))
+from config import BATCH_BUFFER_HOST, BATCH_BUFFER_PORT, DEAD_LETTER_HOST, DEAD_LETTER_PORT
 
 FLUSH_INTERVAL = 3
 BATCH_SIZE = 5000

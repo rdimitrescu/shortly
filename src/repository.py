@@ -1,11 +1,6 @@
 from sqlalchemy import create_engine, select, func, Row, MetaData, Table, Column, BigInteger, Text, CHAR, Integer, TIMESTAMP
 from sqlalchemy.dialects.postgresql import insert
-import os
-
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://dev:password@localhost:5432/shortly_db",
-)
+from config import DATABASE_URL
 
 # Implement sql transactions with the sqlalchemy Core package
 engine = create_engine(DATABASE_URL)
