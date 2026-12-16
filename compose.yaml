@@ -42,6 +42,17 @@ services:
       - noeviction
     ports:
       - "6381:6379"
+    
+  redis_cache: 
+    image: redis:7
+    command:
+      - redis-server
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - allkeys-lfu
+    ports:
+      - "6382:6379"
 
   url_worker:
     build:
