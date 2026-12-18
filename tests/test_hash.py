@@ -88,35 +88,17 @@ def test_hash_colissions(url_amount:int):
 
 @pytest.mark.parametrize("url_amount", [50_000, 150_000, 250_000, 500_000, 750_000, 1_000_000])
 def test_encoder_colissions(url_amount:int):
-    data_path = "tests/test_data/1m_urls.txt.gz"
-    
-    if os.path.exists(data_path) == False:
-        print("FAIL: CANNOT SOLVE FOR FILE: ", data_path)
-        raise FileNotFoundError
-
-    hash_map = {}
+    seen_codes = set()
     collisions = 0
-    with gzip.open(data_path, "rt", encoding="utf-8") as f:
-        for id in range(1, url_amount):
-            try:
-                url  = encode_url(id)
-            except ValueError:
-                continue
+    for id in range(1, url_amount):
+        code = encode_url(id)
+        if code in seen_codes:
+            collisions += 1
+        seen_codes.add(code)
 
-            hashed_url = hash_url(url)
-            if hashed_url in hash_map and hash_map[hashed_url] != url:
-                collisions += 1
-            hash_map[hashed_url] = url
+    print(f"\nFor {url_amount:,} IDs: encoder collisions: {collisions}")
 
-            if len(hash_map) >= url_amount:
-                break
-
-    # The encoder should not have any collisions
-    expected_collisions = 0
-
-    print(f"\nFor {url_amount:,} URLs: expected encoder collisions: {expected_collisions:.2f}, actual encoder collisions: {collisions}")
-    
-    assert collisions <= expected_collisions, f"Encoder had colissions"
+    assert collisions == 0, f"Encoder had {collisions} colissions"
 
 def test_encoder_inversions():
     failed_inversions = 0
