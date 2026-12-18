@@ -30,8 +30,11 @@ docker compose logs -f url_worker
 # jobs still waiting
 docker compose exec request_queue redis-cli LLEN add_requests
 
-# number of replies sent back to the API
-docker compose exec request_queue redis-cli LLEN reply_response
+# API output and errors
+docker compose logs -f add_url_api
+
+# replies waiting to be picked up by the API (one reply:<request_id> key each)
+docker compose exec request_queue redis-cli --scan --pattern 'reply:*'
 
 # number of links waiting to be inserted into Postgres
 docker compose exec batch_buffer redis-cli LLEN batch_buffer
@@ -63,10 +66,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`test_add_api.py` also needs the containers and the API running, otherwise its tests are skipped:
+`test_add_api.py` also needs the containers running (the API is one of them), otherwise its tests are skipped:
 ```bash
-docker compose up -d
-uvicorn --app-dir src add_url_api:app --port 8000
+docker compose up -d --build
 ```
 
 ### Running tests

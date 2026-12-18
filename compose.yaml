@@ -15,6 +15,20 @@ services:
       timeout: 3s
       retries: 15
 
+  add_url_api:
+    build:
+      context: .
+      dockerfile: docker/add_url_api.dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      REQUEST_QUEUE_HOST: request_queue
+      REQUEST_QUEUE_PORT: 6379
+    depends_on:
+      request_queue:
+        condition: service_started
+    restart: unless-stopped
+
   request_queue:
     image: redis:7
     command:
