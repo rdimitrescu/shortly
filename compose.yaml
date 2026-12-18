@@ -9,6 +9,11 @@ services:
       - "5432:5432"
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d shortly_db"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
   request_queue:
     image: redis:7
@@ -68,9 +73,12 @@ services:
       BATCH_BUFFER_PORT: 6379
       DATABASE_URL: postgresql+psycopg://dev:password@db:5432/shortly_db
     depends_on:
-      - db
-      - request_queue
-      - batch_buffer
+      db:
+        condition: service_healthy
+      request_queue:
+        condition: service_started
+      batch_buffer:
+        condition: service_started
     restart: unless-stopped
 
   flush_worker:
@@ -87,7 +95,10 @@ services:
       DEAD_LETTER_PORT: 6379
       DATABASE_URL: postgresql+psycopg://dev:password@db:5432/shortly_db
     depends_on:
-      - db
-      - batch_buffer
-      - dead_letter_queue
+      db:
+        condition: service_healthy
+      batch_buffer:
+        condition: service_started
+      dead_letter_queue:
+        condition: service_started
     restart: unless-stopped
