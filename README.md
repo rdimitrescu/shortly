@@ -16,9 +16,10 @@ docker compose up -d --build     # builds containers
 docker compose ps                # check that all containers are running
 ```
 
-### 2. Fill the request queue
+### 2. Send URLs
 ```bash
-python tests/scripts/populate_queue.py
+python tests/scripts/populate_api.py      # through the API, prints the status codes it got back
+python tests/scripts/populate_queue.py    # straight into the request queue, skips the API
 ```
 The workers start processing as soon as jobs arrive.
 
@@ -54,7 +55,7 @@ docker compose exec db psql -U dev -d shortly_db -c "SELECT * FROM link_entries;
   - `test_hash.py`: unit tests for URL validation, hashing and the encoder. Need nothing running.
   - `test_add_api.py`: integration tests for `POST /urls`.
 - `tests/test_data/`: input data used by the tests (e.g. `valid_urls.txt`, `invalid_urls.txt`).
-- `tests/scripts/`: helper scripts, not tests (e.g. `populate_queue.py` fills the request queue directly).
+- `tests/scripts/`: helper scripts, not tests (`populate_api.py` sends URLs through the API, `populate_queue.py` fills the request queue directly).
 
 ### Setup
 
