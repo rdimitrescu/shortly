@@ -9,6 +9,9 @@ BATCH_BUFFER_PORT = int(os.getenv("BATCH_BUFFER_PORT", "6380"))
 DEAD_LETTER_HOST = os.getenv("DEAD_LETTER_HOST", "localhost")
 DEAD_LETTER_PORT = int(os.getenv("DEAD_LETTER_PORT", "6381"))
 
+API_HOST = os.getenv("API_HOST", "localhost")
+API_PORT = int(os.getenv("API_PORT", "8000"))
+
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+psycopg://dev:password@localhost:5432/shortly_db",
