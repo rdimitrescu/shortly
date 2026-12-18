@@ -8,7 +8,9 @@ from config import REQUEST_QUEUE_HOST, REQUEST_QUEUE_PORT, BATCH_BUFFER_HOST, BA
 
 def reply_to_queue(request_queue, request_id, result, response):
     reply = {"request_id": request_id, "result": result, "response": response}
-    request_queue.lpush("reply_response", json.dumps(reply))
+    reply_key = f"reply:{request_id}"
+    request_queue.lpush(reply_key, json.dumps(reply))
+    request_queue.expire(reply_key, 30)
 
 # The main URL worker loop
 # First, before the loop, it gets assigned a unique batch of IDs
