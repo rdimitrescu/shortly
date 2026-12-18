@@ -48,7 +48,10 @@ docker compose exec db psql -U dev -d shortly_db -c "SELECT * FROM link_entries;
 ### Layout
 
 - `tests/`: test files. Each `test_*.py` file contains one or more test functions.
+  - `test_hash.py`: unit tests for URL validation, hashing and the encoder. Need nothing running.
+  - `test_add_api.py`: integration tests for `POST /urls`.
 - `tests/test_data/`: input data used by the tests (e.g. `valid_urls.txt`, `invalid_urls.txt`).
+- `tests/scripts/`: helper scripts, not tests (e.g. `populate_queue.py` fills the request queue directly).
 
 ### Setup
 
@@ -60,26 +63,24 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+`test_add_api.py` also needs the containers and the API running, otherwise its tests are skipped:
+```bash
+docker compose up -d
+uvicorn --app-dir src add_url_api:app --port 8000
+```
+
 ### Running tests
 
-All commands are run from the project root (`shortly/`).
-
-Run all tests (summary only):
+From the project root (`shortly/`), run:
 ```bash
 pytest
 ```
 
-Show each test and its result:
-```bash
-pytest -v
-```
+Options:
+- `-v`: show each test and its result
+- `-s`: show `print()` output (hidden by default), which is where failed test cases print their status messages
+- `-rs`: show why tests were skipped
+- `tests/test_hash.py`: run a single file
 
-Show `print()` output from the tests (hidden by default), only failed testcases print status messages:
-```bash
-pytest -s
-```
+Options can be combined, e.g. `pytest -v -s tests/test_hash.py`.
 
-Flags can be combined, and you can run a single file:
-```bash
-pytest -v -s tests/test_hash.py
-```
